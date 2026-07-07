@@ -1,0 +1,96 @@
+<head>
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<link rel="stylesheet" href="style.css">
+
+<div class="register-wrapper">
+
+<h2 class="register-title">
+🚨 Blood Requests
+</h2>
+
+<div id="requestGrid"
+class="donor-grid">
+
+</div>
+
+</div>
+
+
+
+<script>
+
+async function loadRequests() {
+
+try {
+
+const res =
+await fetch("/api/requests");
+
+const requests =
+await res.json();
+
+const grid =
+document.getElementById("requestGrid");
+
+grid.innerHTML = "";
+
+requests.forEach(req => {
+
+const urgencyColor =
+req.urgency === "Emergency"
+? "#d90429"
+: req.urgency === "Urgent"
+? "#f77f00"
+: "#2a9d8f";
+
+const card = document.createElement("div");
+
+card.className = "donor-card";
+
+card.innerHTML = `
+
+<h3 style="color:${urgencyColor}">
+${req.urgency}
+</h3>
+
+<p><strong>${req.donationType}</strong>
+Needed</p>
+
+<p><strong>Blood Group:</strong>
+${req.bloodGroup}</p>
+
+<p><strong>Hospital:</strong>
+${req.hospital}</p>
+
+<p><strong>Units:</strong>
+${req.units}</p>
+
+<p><strong>Contact:</strong>
+${req.contact}</p>
+
+`;
+
+grid.appendChild(card);
+
+});
+
+}
+
+catch (error) {
+
+console.error(error);
+
+}
+
+}
+
+loadRequests();
+
+</script>

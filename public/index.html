@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>SSF PALACHIRA UNIT BLOOD BANK</title>
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<!-- Header -->
+
+<header class="header">
+
+<h1>
+🩸 SYS SWANTHANAM PALACHIRA UNIT BLOOD BANK
+</h1>
+
+<p>
+Connecting donors with those in need
+</p>
+
+</header>
+
+
+
+<!-- Find Donor Section -->
+
+<section class="search-section">
+
+<h2>Find Blood Donor</h2>
+
+<div class="search-box">
+
+<select id="filterBlood">
+
+<option value="">
+Select Blood Group
+</option>
+
+<option>A+</option>
+<option>A-</option>
+<option>B+</option>
+<option>B-</option>
+<option>O+</option>
+<option>O-</option>
+<option>AB+</option>
+<option>AB-</option>
+
+</select>
+
+
+
+<select id="filterType">
+
+<option value="">
+Donation Type
+</option>
+
+<option>Blood</option>
+<option>Platelets</option>
+
+</select>
+
+
+
+<button onclick="loadDonors()">
+
+Find Donor
+
+</button>
+
+</div>
+
+</section>
+
+
+
+<!-- Stats Section -->
+
+<section class="stats">
+
+<div class="stat-card">
+
+<h3 id="totalDonors">0</h3>
+
+<p>Registered Donors</p>
+
+</div>
+
+<div class="stat-card">
+
+<h3>24/7</h3>
+
+<p>Emergency Support</p>
+
+</div>
+
+<div class="stat-card">
+
+<h3>Fast</h3>
+
+<p>Response Time</p>
+
+</div>
+
+</section>
+
+
+
+<!-- Action Buttons -->
+
+<section>
+
+<div class="action-section">
+
+<a href="register.html"
+class="main-btn">
+
+🩸 Register as Donor
+
+</a>
+
+<a href="request.html"
+class="secondary-btn">
+
+🚑 Request Blood
+
+</a>
+
+</div>
+
+
+
+<h2 class="section-title">
+
+VERIFIED DONORS
+
+</h2>
+
+<div class="view-toggle">
+
+<button onclick="setView('card')"
+class="view-btn active-view">
+
+🔲 Card View
+
+</button>
+
+<button onclick="setView('list')"
+class="view-btn">
+
+📋 List View
+
+</button>
+
+</div>
+
+<div id="donorList"
+class="donor-grid">
+
+</div>
+
+<div class="view-toggle">
+
+<button onclick="setView('card')" class="view-btn">
+🔲 Card
+</button>
+
+<button onclick="setView('list')" class="view-btn">
+📋 List
+</button>
+
+</div>
+
+</section>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>

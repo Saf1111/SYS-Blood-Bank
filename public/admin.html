@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Admin Panel</title>
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<h1>Admin Approval Panel</h1>
+
+
+<h2>Pending Donors</h2>
+
+<div id="pendingList"></div>
+
+
+<h2>Approved Donors</h2>
+
+<input type="text"
+id="searchInput"
+placeholder="🔍 Search by name or blood group"
+class="search-input">
+
+<table class="admin-table">
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+<th>Blood</th>
+<th>Phone</th>
+<th>Country</th>
+<th>Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="approvedList">
+
+</tbody>
+
+</table>
+
+<script>
+
+/* Load Pending Donors */
+
+async function loadPending() {
+
+const res =
+await fetch("/api/donors/pending");
+
+const donors =
+await res.json();
+
+let html = "";
+
+donors.forEach(d => {
+
+html += `
+
+<div class="card">
+
+${d.name} - ${d.bloodGroup}
+
+<br>
+
+<button onclick="approve('${d._id}')">
+Approve
+</button>
+
+<button onclick="openEdit('${d._id}')">
+✏️
+</button>
+
+</div>
+
+`;
+
+});
+
+document
+.getElementById("pendingList")
+.innerHTML = html;
+
+}
+
+
+
+/* Load Approved Donors */
+
+async function loadApproved() {
+
+const res =
+await fetch("/api/donors");
+
+const donors =
+await res.json();
+
+let html = "";
+
+donors.forEach(d => {
+
+html += `
+
+<tr>
+
+<td>${d.name}</td>
+
+<td>${d.bloodGroup}</td>
+
+<td>${d.phone}</td>
+
+<td>${d.country}</td>
+
+<td>
+
+<button
+onclick="openEdit('${d._id}')"
+class="small-btn">
+✏️
+</button>
+
+<button
+onclick="deleteDonor('${d._id}')"
+class="small-btn delete-btn">
+
+🗑️
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document
+.getElementById("approvedList")
+.innerHTML = html;
+
+}
+
+
+
+/* Approve Donor */
+
+async function approve(id) {
+
+await fetch(
+
+"/api/donors/approve/" + id,
+
+{ method: "PUT" }
+
+);
+
+loadPending();
+loadApproved();
+
+}
+
+
+/* Delete Donor */
+
+async function deleteDonor(id) {
+
+if (!confirm("Delete this donor?"))
+return;
+
+await fetch(
+
+"/api/donors/delete/" + id,
+
+{ method: "DELETE" }
+
+);
+
+loadPending();
+loadApproved();
+
+}
+
+function openEdit(id) {
+
+window.location.href =
+"register.html?edit=" + id;
+
+}
+
+
+
+/* Load Everything On Start */
+
+loadPending();
+loadApproved();
+
+</script>
+
+</body>
+
+</html>

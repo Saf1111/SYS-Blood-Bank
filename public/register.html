@@ -1,0 +1,478 @@
+<head>
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+
+<!-- Phone Flag Input CSS -->
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+
+</head>
+
+<div class="register-wrapper">
+
+<form id="donorForm">
+
+<!-- Personal Details -->
+
+<div class="form-section">
+
+<h3>Personal Details</h3>
+
+<div class="input-row">
+
+<input type="text"
+name="name"
+placeholder="Full Name"
+minlength="3"
+required>
+
+<input type="tel"
+id="phone"
+name="phone"
+placeholder="Phone Number"
+required>
+
+</div>
+
+<div class="input-row">
+
+<input type="text"
+name="house"
+placeholder="House Name">
+
+<input type="text"
+name="location"
+placeholder="Location / Area"
+required>
+
+</div>
+
+</div>
+
+<!-- Donor Status -->
+
+<div class="form-section">
+
+<h3>Donor Status</h3>
+
+<div class="input-row">
+
+<select name="country">
+
+<option>India</option>
+<option>UAE</option>
+<option>Saudi Arabia</option>
+<option>Qatar</option>
+<option>Oman</option>
+<option>Bahrain</option>
+<option>Kuwait</option>
+<option>Other</option>
+
+</select>
+
+<select name="bloodGroup" required>
+
+<option value="">Select Blood Group</option>
+
+<option>A+</option>
+<option>A-</option>
+<option>B+</option>
+<option>B-</option>
+<option>O+</option>
+<option>O-</option>
+<option>AB+</option>
+<option>AB-</option>
+
+</select>
+
+</div>
+
+</div>
+
+
+
+<!-- Availability -->
+
+<div class="form-section">
+
+<h3>Availability</h3>
+
+<!-- Kerala Toggle -->
+
+<label class="toggle-label">
+
+<span>
+Currently in Kerala
+<br>
+<small>Turn OFF if you are outside Kerala</small>
+</span>
+
+<label class="switch">
+
+<input type="checkbox"
+name="inKerala"
+checked>
+
+<span class="slider"></span>
+
+</label>
+
+</label>
+
+
+
+<!-- Available Toggle -->
+
+<label class="toggle-label">
+
+<span>
+Available for Donation
+<br>
+<small>Turn OFF if temporarily unavailable</small>
+</span>
+
+<label class="switch">
+
+<input type="checkbox"
+name="available"
+checked>
+
+<span class="slider"></span>
+
+</label>
+
+</label>
+
+
+
+<!-- Recent Donation Toggle -->
+
+<label class="toggle-label">
+
+<span>
+Donated in Last 3 Months
+<br>
+<small>If YES, you may not be eligible now</small>
+</span>
+
+<label class="switch">
+
+<input type="checkbox"
+id="recentDonationToggle"
+name="recentDonation">
+
+<span class="slider"></span>
+
+</label>
+
+</label>
+
+
+
+<!-- Month + Year Fields -->
+
+<div id="donationDateFields"
+style="display:none; margin-top:15px;">
+
+<div class="input-row">
+
+<select name="donationMonth">
+
+<option value="">Last Donation Month</option>
+
+<option>January</option>
+<option>February</option>
+<option>March</option>
+<option>April</option>
+<option>May</option>
+<option>June</option>
+<option>July</option>
+<option>August</option>
+<option>September</option>
+<option>October</option>
+<option>November</option>
+<option>December</option>
+
+</select>
+
+<select name="donationYear">
+
+<option value="">Last Donation Year</option>
+
+<option>2026</option>
+<option>2025</option>
+<option>2024</option>
+<option>2023</option>
+
+</select>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- Phone Flag Input JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js"></script>
+
+<!-- Submit -->
+
+<button type="submit"
+class="submit-btn">
+
+Submit for Approval
+
+</button>
+
+</form>
+
+</div>
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+const form =
+document.getElementById("donorForm");
+
+const donationToggle =
+document.getElementById("recentDonationToggle");
+
+const donationFields =
+document.getElementById("donationDateFields");
+
+const availableToggle =
+document.querySelector("[name='available']");
+
+// Detect edit mode
+const params =
+new URLSearchParams(window.location.search);
+
+const editId =
+params.get("edit");
+
+
+
+/* Initialize Phone Flags */
+
+const phoneInput =
+document.querySelector("#phone");
+
+const iti =
+window.intlTelInput(phoneInput, {
+
+initialCountry: "in",
+
+preferredCountries: [
+
+"in",
+"sa",
+"ae",
+"qa",
+"om",
+"bh",
+"kw"
+
+],
+
+separateDialCode: true
+
+});
+
+
+
+/* Toggle Logic */
+
+donationToggle.addEventListener("change", () => {
+
+if (donationToggle.checked) {
+
+donationFields.style.display = "block";
+
+availableToggle.checked = false;
+
+availableToggle.disabled = true;
+
+}
+
+else {
+
+donationFields.style.display = "none";
+
+availableToggle.disabled = false;
+
+}
+
+});
+
+
+
+/* Load donor if editing */
+
+if (editId) {
+
+loadDonorData(editId);
+
+}
+
+
+
+async function loadDonorData(id) {
+
+const res =
+await fetch("/api/donors");
+
+const donors =
+await res.json();
+
+const donor =
+donors.find(d => d._id === id);
+
+if (!donor) return;
+
+
+
+// Fill form
+
+document.querySelector("[name='name']").value =
+donor.name;
+
+document.querySelector("[name='location']").value =
+donor.location;
+
+document.querySelector("[name='country']").value =
+donor.country;
+
+document.querySelector("[name='bloodGroup']").value =
+donor.bloodGroup;
+
+
+
+// Load phone
+
+iti.setNumber(donor.phone);
+
+}
+
+
+
+/* Form Submit */
+
+form.addEventListener("submit", async function(e) {
+
+e.preventDefault();
+
+const formData =
+new FormData(this);
+
+const donor = {
+
+name: formData.get("name"),
+
+phone:
+iti.getNumber(),
+
+houseName:
+formData.get("house"),
+
+location:
+formData.get("location"),
+
+country:
+formData.get("country"),
+
+bloodGroup:
+formData.get("bloodGroup"),
+
+// Kerala Status
+
+currentStatus:
+formData.get("inKerala") === "on"
+? "In India"
+: "Abroad",
+
+// Availability (FIXED)
+
+availability:
+formData.get("available") === "on"
+? "Available"
+: "Unavailable",
+
+recentDonation:
+formData.get("recentDonation") === "on",
+
+donationMonth:
+formData.get("donationMonth"),
+
+donationYear:
+formData.get("donationYear")
+
+};
+
+/* EDIT MODE */
+
+if (editId) {
+
+await fetch(
+"/api/donors/update/" + editId,
+{
+
+method: "PUT",
+
+headers: {
+"Content-Type": "application/json"
+},
+
+body: JSON.stringify(donor)
+
+});
+
+alert("✅ Donor updated successfully");
+
+window.location.href =
+"admin.html";
+
+}
+
+
+
+/* NEW DONOR */
+
+else {
+
+await fetch("/api/donors", {
+
+method: "POST",
+
+headers: {
+"Content-Type": "application/json"
+},
+
+body: JSON.stringify(donor)
+
+});
+
+alert("✅ Donor submitted successfully");
+
+form.reset();
+
+donationFields.style.display = "none";
+
+availableToggle.disabled = false;
+
+}
+
+});
+
+});
+
+</script>

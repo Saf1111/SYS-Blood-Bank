@@ -1,0 +1,182 @@
+<head>
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<link rel="stylesheet" href="style.css">
+
+<div class="register-wrapper">
+
+<h2 class="register-title">
+🚨 Emergency Blood / Platelet Request
+</h2>
+
+<form id="requestForm">
+
+<!-- Patient Details -->
+
+<div class="form-section">
+
+<h3>Request Details</h3>
+
+<div class="input-row">
+
+<input type="text"
+name="patientName"
+placeholder="Patient Name"
+required>
+
+<select name="donationType" required>
+
+<option value="">Blood or Platelets</option>
+
+<option value="Blood">🩸 Blood</option>
+
+<option value="Platelets">🧫 Platelets</option>
+
+</select>
+
+</div>
+
+
+
+<div class="input-row">
+
+<select name="bloodGroup" required>
+
+<option value="">Blood Group Needed</option>
+
+<option>A+</option>
+<option>A-</option>
+<option>B+</option>
+<option>B-</option>
+<option>O+</option>
+<option>O-</option>
+<option>AB+</option>
+<option>AB-</option>
+
+</select>
+
+<input type="text"
+name="hospital"
+placeholder="Hospital Name"
+required>
+
+</div>
+
+
+
+<div class="input-row">
+
+<input type="number"
+name="units"
+placeholder="Units Needed"
+min="1"
+required>
+
+<select name="urgency" required>
+
+<option value="">Urgency Level</option>
+
+<option value="Normal">Normal</option>
+
+<option value="Urgent">Urgent</option>
+
+<option value="Emergency">🚨 Emergency</option>
+
+</select>
+
+</div>
+
+
+
+<div class="input-row">
+
+<input type="tel"
+name="contact"
+placeholder="Contact Number"
+pattern="[0-9]{10}"
+maxlength="10"
+required>
+
+</div>
+
+</div>
+
+
+
+<button type="submit"
+class="submit-btn emergency-btn">
+
+🚨 Submit Emergency Request
+
+</button>
+
+</form>
+
+</div>
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+const form =
+document.getElementById("requestForm");
+
+form.addEventListener("submit", async function(e) {
+
+e.preventDefault();
+
+const formData = new FormData(this);
+
+const request = {
+
+patientName: formData.get("patientName"),
+
+donationType: formData.get("donationType"),
+
+bloodGroup: formData.get("bloodGroup"),
+
+hospital: formData.get("hospital"),
+
+units: formData.get("units"),
+
+urgency: formData.get("urgency"),
+
+contact: formData.get("contact")
+
+};
+
+
+
+await fetch("/api/requests", {
+
+method: "POST",
+
+headers: {
+
+"Content-Type": "application/json"
+
+},
+
+body: JSON.stringify(request)
+
+});
+
+
+
+alert("🚨 Emergency request submitted successfully!");
+
+form.reset();
+
+});
+
+});
+
+</script>
